@@ -1,0 +1,122 @@
+[
+  {
+    "name": "ssh",
+    "product": "OpenSSH",
+    "pattern": "SSH-\\d+\\.\\d+-OpenSSH[_ ]([\\w.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "ssh",
+    "product": "Dropbear SSH",
+    "pattern": "SSH-\\d+\\.\\d+-dropbear[_ ]?([\\w.]+)?",
+    "version_group": 1
+  },
+  {
+    "name": "ftp",
+    "product": "vsftpd",
+    "pattern": "vsFTPd ([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "ftp",
+    "product": "ProFTPD",
+    "pattern": "ProFTPD ([\\w.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "ftp",
+    "product": "Pure-FTPd",
+    "pattern": "Pure-FTPd",
+    "version_group": null
+  },
+  {
+    "name": "ftp",
+    "product": "FileZilla Server",
+    "pattern": "FileZilla Server(?: version)? ([\\d.]+)?",
+    "version_group": 1
+  },
+  {
+    "name": "http",
+    "product": "Apache",
+    "pattern": "Apache/([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "http",
+    "product": "nginx",
+    "pattern": "nginx/([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "http",
+    "product": "Microsoft IIS",
+    "pattern": "Microsoft-IIS/([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "http",
+    "product": "lighttpd",
+    "pattern": "lighttpd/([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "smtp",
+    "product": "Postfix",
+    "pattern": "Postfix",
+    "version_group": null
+  },
+  {
+    "name": "smtp",
+    "product": "Exim",
+    "pattern": "Exim ([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "smtp",
+    "product": "Sendmail",
+    "pattern": "Sendmail ([\\d.\\-/]+)",
+    "version_group": 1
+  },
+  {
+    "name": "mysql",
+    "product": "MariaDB",
+    "pattern": "([\\d.]+)-MariaDB",
+    "version_group": 1
+  },
+  {
+    "name": "mysql",
+    "product": "MySQL",
+    "pattern": "mysql_native_password",
+    "version_group": null
+  },
+  {
+    "name": "redis",
+    "product": "Redis",
+    "pattern": "redis_version:([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "netbios-ssn",
+    "product": "Samba",
+    "pattern": "Samba ([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "irc",
+    "product": "UnrealIRCd",
+    "pattern": "Unreal([\\d.]+)",
+    "version_group": 1
+  },
+  {
+    "name": "pop3",
+    "product": "Dovecot",
+    "pattern": "Dovecot",
+    "version_group": null
+  },
+  {
+    "name": "ssh",
+    "product": null,
+    "pattern": "SSH-\\d+\\.\\d+-([\\w.\\-]+)",
+    "version_group": null
+  }
+]

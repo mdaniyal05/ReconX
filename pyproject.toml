@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reconx"
+version = "0.1.0"
+description = "A reconnaissance, scanning and enumeration CLI for the Ethical Hacking."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ReconX Team" }]
+keywords = ["reconnaissance", "scanning", "enumeration", "security", "education"]
+dependencies = [
+    "requests>=2.31",
+    "dnspython>=2.4",
+    "rich>=13.0",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+reconx = "reconx.cli:main"
+
+[tool.setuptools]
+packages = [
+    "reconx",
+    "reconx.core",
+    "reconx.scanners",
+    "reconx.reporting",
+]
+
+[tool.setuptools.package-data]
+reconx = [
+    "data/*.json",
+    "data/wordlists/*.txt",
+    "reporting/templates/*.j2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReconX Report - {{ assessment.target }}</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a222c;
+    --panel-alt: #212b36;
+    --border: #2d3844;
+    --text: #e6edf3;
+    --muted: #93a1b0;
+    --accent: #4aa8ff;
+    --critical: #ff5c6c;
+    --high: #ff8a4c;
+    --medium: #ffcc4d;
+    --low: #5fb0ff;
+    --info: #8a9bab;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header .target { color: var(--accent); font-weight: 600; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  .meta span { margin-right: 16px; }
+  h2 { margin: 36px 0 12px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { margin: 20px 0 8px; font-size: 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card .value { font-size: 1.5rem; font-weight: 700; }
+  .card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
+  tr:last-child td { border-bottom: none; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px 16px; margin-bottom: 16px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #11151a; }
+  .sev-critical { background: var(--critical); }
+  .sev-high { background: var(--high); }
+  .sev-medium { background: var(--medium); }
+  .sev-low { background: var(--low); }
+  .sev-info { background: var(--info); }
+  code, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.85rem; }
+  .empty { color: var(--muted); font-style: italic; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ReconX Assessment Report</h1>
+    <div class="target">{{ assessment.target }}</div>
+    <div class="meta">
+      <span>Command: {{ assessment.command }}</span>
+      <span>Profile: {{ assessment.profile }}</span>
+      <span>Started: {{ assessment.started_at }}</span>
+      <span>Finished: {{ assessment.finished_at or "n/a" }}</span>
+      {% if duration is not none %}
+      <span>Duration: {{ duration }}s</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <div class="cards">
+      <div class="card"><div class="value">{{ summary.hosts.alive }}/{{ summary.hosts.total }}</div><div class="label">Hosts alive</div></div>
+      <div class="card"><div class="value">{{ summary.open_ports }}</div><div class="label">Open ports</div></div>
+      <div class="card"><div class="value">{{ summary.services }}</div><div class="label">Services</div></div>
+      <div class="card"><div class="value">{{ summary.vulnerabilities.total }}</div><div class="label">Vuln hints</div></div>
+      <div class="card"><div class="value">{{ summary.web.exposed_files }}</div><div class="label">Exposed files</div></div>
+      <div class="card"><div class="value">{{ summary.dns.subdomains }}</div><div class="label">Subdomains</div></div>
+    </div>
+    <p class="meta">
+      {% set risk = summary.vulnerabilities.by_severity %}
+      Risk -
+      <span class="badge sev-critical">critical {{ risk.critical }}</span>
+      <span class="badge sev-high">high {{ risk.high }}</span>
+      <span class="badge sev-medium">medium {{ risk.medium }}</span>
+      <span class="badge sev-low">low {{ risk.low }}</span>
+      <span class="badge sev-info">info {{ risk.info }}</span>
+    </p>
+  </section>
+
+  <section>
+    <h2>Hosts and Ports</h2>
+    {% if not assessment.hosts %}
+    <p class="empty">No hosts recorded.</p>
+    {% endif %}
+    {% for host in assessment.hosts %}
+    <div class="panel">
+      <h3>{{ host.address }}{% if host.hostname %} ({{ host.hostname }}){% endif %}</h3>
+      {% if host.discovery_method %}<p class="meta">Discovered via {{ host.discovery_method }}.</p>{% endif %}
+      {% if host.ports %}
+      <table>
+        <thead><tr><th>Port</th><th>Service</th><th>Version / Banner</th><th>Vulnerabilities</th></tr></thead>
+        <tbody>
+        {% for port in host.ports %}
+          <tr>
+            <td class="mono">{{ port.port }}/{{ port.protocol }}</td>
+            <td>{{ port.service.name or "" }}{% if port.service and port.service.product %} - {{ port.service.product }}{% endif %}</td>
+            <td class="mono">{{ port.service.version or (port.service.banner if port.service else "") or "" }}</td>
+            <td>
+              {% for vuln in port.vulnerabilities %}
+              <span class="badge sev-{{ vuln.severity }}">{{ vuln.identifier }}</span>
+              {% else %}-{% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No open ports.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>Vulnerability Hints</h2>
+    {% if not vulnerabilities %}
+    <p class="empty">No known-vulnerable versions matched.</p>
+    {% endif %}
+    {% for vuln in vulnerabilities %}
+    <div class="panel">
+      <h3><span class="badge sev-{{ vuln.severity }}">{{ vuln.severity }}</span> {{ vuln.identifier }} - {{ vuln.title }}</h3>
+      <p class="meta">Affected: {{ vuln.affected }}</p>
+      <p>{{ vuln.description }}</p>
+      {% if vuln.references %}
+      <p class="meta">References:
+        {% for reference in vuln.references %}<a href="{{ reference }}">{{ reference }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  {% if assessment.web %}
+  <section>
+    <h2>Web Enumeration</h2>
+    {% for web in assessment.web %}
+    <div class="panel">
+      <h3>{{ web.base_url }}</h3>
+      <p class="meta">
+        {% if web.status_code is not none %}Root status: {{ web.status_code }}. {% endif %}
+        {% if web.server %}Server: {{ web.server }}.{% endif %}
+      </p>
+      {% set missing = web.header_findings | selectattr("present", "equalto", false) | list %}
+      {% if missing %}
+      <h3>Missing security headers</h3>
+      <table>
+        <thead><tr><th>Header</th><th>Severity</th><th>Recommendation</th></tr></thead>
+        <tbody>
+        {% for header in missing %}
+          <tr><td>{{ header.header }}</td><td><span class="badge sev-{{ header.severity }}">{{ header.severity }}</span></td><td>{{ header.recommendation or "" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if web.exposed_files %}
+      <h3>Exposed files</h3>
+      <table>
+        <thead><tr><th>URL</th><th>Status</th><th>Severity</th><th>Note</th></tr></thead>
+        <tbody>
+        {% for item in web.exposed_files %}
+          <tr><td class="mono">{{ item.url }}</td><td>{{ item.status_code }}</td><td><span class="badge sev-{{ item.severity }}">{{ item.severity }}</span></td><td>{{ item.note or "" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if web.discovered_paths %}
+      <h3>Discovered paths</h3>
+      <table>
+        <thead><tr><th>URL</th><th>Status</th><th>Length</th><th>Note</th></tr></thead>
+        <tbody>
+        {% for item in web.discovered_paths %}
+          <tr><td class="mono">{{ item.url }}</td><td>{{ item.status_code }}</td><td>{{ item.content_length if item.content_length is not none else "" }}</td><td>{{ item.note or "" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if assessment.dns %}
+  <section>
+    <h2>DNS Enumeration</h2>
+    {% for entry in assessment.dns %}
+    <div class="panel">
+      <h3>{{ entry.domain }}</h3>
+      {% if entry.records %}
+      <table>
+        <thead><tr><th>Type</th><th>Name</th><th>Value</th></tr></thead>
+        <tbody>
+        {% for record in entry.records %}
+          <tr><td>{{ record.record_type }}</td><td class="mono">{{ record.name }}</td><td class="mono">{{ record.value }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if entry.subdomains %}
+      <h3>Subdomains</h3>
+      <table>
+        <thead><tr><th>Subdomain</th><th>Addresses</th></tr></thead>
+        <tbody>
+        {% for subdomain in entry.subdomains %}
+          <tr><td class="mono">{{ subdomain.name }}</td><td class="mono">{{ subdomain.addresses | join(", ") }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if assessment.notes %}
+  <section>
+    <h2>Notes</h2>
+    <ul>
+      {% for note in assessment.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer>
+    Generated by ReconX for authorized lab use. No targets were exploited or modified.
+  </footer>
+</div>
+</body>
+</html>
