@@ -1,9 +1,6 @@
 # ReconX
 
-A lab-only reconnaissance, scanning and enumeration command-line tool for the
-Ethical Hacking Lab (CSC455-L). ReconX discovers hosts, scans ports, identifies
-services, enumerates web and DNS information, flags known-vulnerable service versions
-(for reporting only) and produces JSON, Markdown and HTML reports.
+ReconX discovers hosts, scans ports, identifies services, enumerates web and DNS information, flags known-vulnerable service versions (for reporting only) and produces JSON, Markdown and HTML reports.
 
 > Authorized lab use only. ReconX restricts targets to loopback, private (RFC1918)
 > ranges and an explicit allowlist. Every run asks you to confirm authorization and is
